@@ -219,6 +219,9 @@ for table in (D,F):
  table['\u0323']=(19,'M9 13 L9 14')
  table['\u031b']=(24,'M8 -58 Q25 -59 19 -73')
  table['\u0335']=(48,'M4 -30 L44 -30')
+# Refined uppercase F: gently bowed stem and hand-drawn crossbars.
+# Faithful retains its original independent definition.
+D['F']=(61,'M12 0 Q8 -48 12 -96 Q34 -100 58 -96 M11 -53 Q30 -57 49 -55')
 class Sample(BasePen):
  def __init__(self): super().__init__(None); self.paths=[]
  def _moveTo(self,p): self.paths.append([p])
@@ -280,6 +283,8 @@ def build(refined):
     pts=[(round((x+shift)*7),round(-y*7)) for x,y in list(ring.coords)[:-1]]
     pen.moveTo(pts[0]);[pen.lineTo(pt) for pt in pts[1:]];pen.closePath()
   g=f'uni{ord(c):04X}';cmap[ord(c)]=g;gs[g]=pen.glyph();metrics[g]=(round((geom.bounds[2]-left+10)*7),35)
+  if refined and c=="F":
+   gs[g].coordinates.translate((18,0));metrics[g]=(metrics[g][0],53)
   if ud.combining(c):
    # Shift outline left for basic combining behavior without a base glyph.
    from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
@@ -318,6 +323,7 @@ def build_mono():
   scale=min(1.0,(350/7-2*radius)/max(max(xs)-min(xs),1))
   geom=unary_union([LineString([((x-mid)*scale,y) for x,y in p]).buffer(radius,quad_segs=6) for p in ps if len(p)>=2])
   center=-195 if g in marks else 195
+  if c=="F": center+=18
   pen=TTGlyphPen(None)
   for poly in ([geom] if geom.geom_type=='Polygon' else geom.geoms):
    poly=orient(poly,sign=-1)
