@@ -2,11 +2,15 @@
 
 A personal monoline handwritten typeface family.
 
+![The same sample rendered in Sans Cerrif Faithful, Refined, and Mono](preview.svg)
+
 - **Sans Cerrif Faithful** — natural, irregular handwriting.
 - **Sans Cerrif Refined** — more regular handwritten print.
 - **Sans Cerrif Mono** — fixed-width handwritten print, with 390-unit advance widths and zero-width combining marks.
 
 All three support Portuguese. Glyphs are reconstructed vector paths; reference photographs are not needed to build them.
+
+Run `make preview` to regenerate the self-contained SVG above when the fonts or preview script change.
 
 ## Download and use
 
