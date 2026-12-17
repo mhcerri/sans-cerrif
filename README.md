@@ -1,43 +1,28 @@
-# Sans Cerrif fonts
+# Sans Cerrif
 
-Two handwritten TrueType fonts reconstructed from the supplied handwriting samples.
+A personal monoline handwritten typeface family.
 
-## Quick start
+- **Sans Cerrif Faithful** — natural, irregular handwriting.
+- **Sans Cerrif Refined** — more regular handwritten print.
+- **Sans Cerrif Mono** — fixed-width handwritten print, with 390-unit advance widths and zero-width combining marks.
 
-Extract the entire ZIP and open `index.html` in your browser. Both prebuilt fonts are included. No server or Python installation is needed for testing. Keep the HTML and TTF files in the same directory.
+All three support Portuguese. Glyphs are reconstructed vector paths; reference photographs are not needed to build them.
 
-The tester supports font selection, editable text, size, bold, italic, underline, line height, letter spacing, alignment and colors. Bold and italic are synthesized by the browser.
-
-## Build from source
-
-Requires Python 3 and the dependencies in `requirements.txt`. From the extracted directory, on Linux or macOS:
+## Build and install (Linux / Ubuntu)
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python build.py
+make
+make install
 ```
 
-On Windows PowerShell (without activating the environment):
+The Makefile creates `.venv` and installs dependencies automatically. Installation is per-user in `~/.local/share/fonts/sans-cerrif` by default. Use `make clean` to remove generated fonts, `make distclean` to also remove `.venv`, and `make uninstall` to remove the installed Sans Cerrif fonts.
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe build.py
-```
+Alternatively, run `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements.txt`, and `.venv/bin/python build.py`.
 
-The build writes `SansCerrifFaithful.ttf` and `SansCerrifRefined.ttf` beside `build.py`, replacing existing versions. Reload the tester after rebuilding. If the browser caches an older font, use a hard refresh or load the TTF using the file picker.
+## Test
 
-## Contents
+Open `index.html` in a browser after building. Keep the three generated files beside it: `SansCerrifFaithful.ttf`, `SansCerrifRefined.ttf`, and `SansCerrifMono.ttf`. Bold and italic are browser-synthesized.
 
-- `build.py`: latest vector glyph definitions and font generator.
-- `requirements.txt`: Python build dependencies.
-- `SansCerrifFaithful.ttf`: more irregular handwritten version, including crossed lowercase q.
-- `SansCerrifRefined.ttf`: more regular version.
-- `index.html`: offline interactive font tester.
-- `references/`: original handwriting photographs and additional symbol sample.
+## Migration
 
-Both variants include the revised lowercase f, Portuguese accented letters, and the added not sign (¬, U+00AC) and broken bar (¦, U+00A6). The fonts are reconstructed approximations rather than exact reproductions of the handwriting. This package preserves the latest glyph definitions; it is not a new design revision.
-
-Both fonts also include the mathematical minus sign (−, U+2212), distinct from the ASCII hyphen-minus (-).
+The former Handwriting fonts have different internal names. Remove old installed copies if you no longer need them, and update application font preferences to the new names. No glyph designs or metrics were changed in the rename.

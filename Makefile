@@ -1,9 +1,10 @@
 PYTHON ?= python3
 VENV := .venv
 VENV_PYTHON := $(VENV)/bin/python
+FONT_DIR ?= $(HOME)/.local/share/fonts/sans-cerrif
+FONTS := SansCerrifFaithful.ttf SansCerrifRefined.ttf SansCerrifMono.ttf
 
-.PHONY: all build clean distclean
-
+.PHONY: all build clean distclean install uninstall
 all: build
 
 $(VENV_PYTHON):
@@ -17,7 +18,16 @@ build: $(VENV)/.dependencies
 	$(VENV_PYTHON) ./build.py
 
 clean:
-	rm -f *.ttf
+	rm -f $(FONTS)
 
 distclean: clean
 	rm -rf $(VENV)
+
+install: build
+	mkdir -p "$(FONT_DIR)"
+	cp $(FONTS) "$(FONT_DIR)/"
+	fc-cache -f
+
+uninstall:
+	cd "$(FONT_DIR)" && rm -f $(FONTS)
+	fc-cache -f
