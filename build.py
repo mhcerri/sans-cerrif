@@ -288,5 +288,52 @@ def build(refined):
  for g in ['.notdef','space']:gs[g]=TTGlyphPen(None).glyph();metrics[g]=(210,0)
  cmap[32]=cmap[160]='space';fb=FontBuilder(1000,isTTF=True);fb.setupGlyphOrder(['.notdef','space']+[g for g in gs if g not in ['.notdef','space']]);fb.setupCharacterMap(cmap);fb.setupGlyf(gs);fb.setupHorizontalMetrics(metrics);fb.setupHorizontalHeader(ascent=980,descent=-320);fb.setupNameTable({'familyName':name,'styleName':'Regular','uniqueFontIdentifier':name+' v5','fullName':name,'psName':name.replace(' ','')});fb.setupOS2(sTypoAscender=980,sTypoDescender=-320,usWinAscent=1000,usWinDescent=350);fb.setupPost();fb.save(Path(__file__).parent/(name.replace(' ','')+'.ttf'))
  D=original
+def build_mono():
+ # Derive from the approved refined outlines, keeping vertical metrics intact.
+ from fontTools.ttLib import TTFont
+ from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+ root=Path(__file__).parent
+ font=TTFont(root/'SansCerrifRefined.ttf')
+ cmap=font.getBestCmap(); glyf=font['glyf']; metrics=font['hmtx'].metrics
+ marks={g for c,g in cmap.items() if ud.combining(chr(c))}
+ cell=390
+ for g in font.getGlyphOrder():
+  glyph=glyf[g]
+  if not glyph.numberOfContours:
+   metrics[g]=(cell,0); continue
+  glyph.recalcBounds(glyf)
+  # Fit centerlines before stroking, rather than squeezing finished outlines.
+  c=next(chr(cp) for cp,name in cmap.items() if name==g)
+  _,ps=paths(c)
+  if c in "'´": ps=[[(7,-98),(7,-80)]]
+  if c==';': ps=[[(10,-43),(10,-40)],[(13,-5),(5,17)]]
+  # Shorten these round symbols around their vertical center, before stroking.
+  if c in "@©®":
+   ys=[y for p in ps for x,y in p]
+   cy=(min(ys)+max(ys))/2
+   ps=[[(x,cy+(y-cy)*0.78) for x,y in p] for p in ps]
+  xs=[x for p in ps for x,y in p]
+  mid=(min(xs)+max(xs))/2
+  radius=2.45
+  scale=min(1.0,(350/7-2*radius)/max(max(xs)-min(xs),1))
+  geom=unary_union([LineString([((x-mid)*scale,y) for x,y in p]).buffer(radius,quad_segs=6) for p in ps if len(p)>=2])
+  center=-195 if g in marks else 195
+  pen=TTGlyphPen(None)
+  for poly in ([geom] if geom.geom_type=='Polygon' else geom.geoms):
+   poly=orient(poly,sign=-1)
+   for ring in [poly.exterior,*poly.interiors]:
+    pts=[(round(x*7+center),round(-y*7)) for x,y in list(ring.coords)[:-1]]
+    pen.moveTo(pts[0]);[pen.lineTo(pt) for pt in pts[1:]];pen.closePath()
+  glyf[g]=glyph=pen.glyph()
+  glyph.recalcBounds(glyf)
+  metrics[g]=(0 if g in marks else cell,glyph.xMin)
+ font['post'].isFixedPitch=1
+ font['OS/2'].panose.bProportion=9
+ font['OS/2'].xAvgCharWidth=cell
+ names={1:'Sans Cerrif Mono',2:'Regular',3:'Sans Cerrif Mono v2',4:'Sans Cerrif Mono',6:'SansCerrifMono',16:'Sans Cerrif Mono',17:'Regular'}
+ for record in font['name'].names:
+  if record.nameID in names: record.string=names[record.nameID]
+ font.save(root/'SansCerrifMono.ttf')
+
 if __name__=='__main__':
- build(False);build(True)
+ build(False);build(True);build_mono()
