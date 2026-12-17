@@ -8,6 +8,29 @@ A personal monoline handwritten typeface family.
 
 All three support Portuguese. Glyphs are reconstructed vector paths; reference photographs are not needed to build them.
 
+## Download and use
+
+Download [Faithful](SansCerrifFaithful.ttf), [Refined](SansCerrifRefined.ttf), or [Mono](SansCerrifMono.ttf) directly from this repository. You can also reference the files by URL, for example:
+
+```css
+@font-face {
+  font-family: 'Sans Cerrif Faithful';
+  src: url('https://raw.githubusercontent.com/mhcerri/sans-cerrif/main/SansCerrifFaithful.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sans Cerrif Refined';
+  src: url('https://raw.githubusercontent.com/mhcerri/sans-cerrif/main/SansCerrifRefined.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sans Cerrif Mono';
+  src: url('https://raw.githubusercontent.com/mhcerri/sans-cerrif/main/SansCerrifMono.ttf') format('truetype');
+}
+
+.handwritten { font-family: 'Sans Cerrif Faithful', cursive; }
+```
+
+For production sites, consider hosting a copy yourself or pinning a release URL instead of depending on the latest `main` branch.
+
 ## Build and install (Linux / Ubuntu)
 
 ```sh
