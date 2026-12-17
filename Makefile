@@ -14,8 +14,16 @@ $(VENV)/.dependencies: requirements.txt $(VENV_PYTHON)
 	$(VENV_PYTHON) -m pip install -r requirements.txt
 	touch $@
 
-build: $(VENV)/.dependencies
-	$(VENV_PYTHON) ./build.py
+SansCerrifFaithful.ttf: build.py $(VENV)/.dependencies
+	$(VENV_PYTHON) ./build.py faithful
+
+SansCerrifRefined.ttf: build.py $(VENV)/.dependencies
+	$(VENV_PYTHON) ./build.py refined
+
+SansCerrifMono.ttf: build.py $(VENV)/.dependencies | SansCerrifRefined.ttf
+	$(VENV_PYTHON) ./build.py mono
+
+build: $(FONTS)
 
 clean:
 	rm -f $(FONTS)

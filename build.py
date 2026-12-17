@@ -342,4 +342,10 @@ def build_mono():
  font.save(root/'SansCerrifMono.ttf')
 
 if __name__=='__main__':
- build(False);build(True);build_mono()
+ import argparse
+ parser=argparse.ArgumentParser(description='Build Sans Cerrif fonts')
+ parser.add_argument('variant',nargs='?',choices=('all','faithful','refined','mono'),default='all')
+ variant=parser.parse_args().variant
+ if variant in ('all','faithful'):build(False)
+ if variant in ('all','refined'):build(True)
+ if variant in ('all','mono'):build_mono()
