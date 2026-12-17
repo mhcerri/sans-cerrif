@@ -7,6 +7,15 @@ from shapely.ops import unary_union
 from shapely.geometry.polygon import orient
 import unicodedata as ud, math
 from pathlib import Path
+ACCENTS='\u0300\u0301\u0302\u0303\u0308\u0327\u030a'
+
+def accented_letters():
+ # Precomposed Latin letters supported by the existing handwritten accents.
+ for start,end in ((0x0100,0x0250),(0x1E00,0x1F00)):
+  for codepoint in range(start,end):
+   c=chr(codepoint); n=ud.normalize('NFD',c)
+   if len(n) in (2,3) and n[0] in D and all(mark in ACCENTS for mark in n[1:]):
+    yield c
 # Hand reconstructed centerlines, coordinates in a 100-unit cap-height system, y down.
 D={}
 def add(c,w,p): D[c]=(w,p)
@@ -252,12 +261,18 @@ def paths(c):
  if c=='Ð':return paths('D')
  if c in 'Þþ':return paths('P' if c=='Þ' else 'p')
  n=ud.normalize('NFD',c)
- if len(n)==2 and n[0] in D:
+ if len(n) in (2,3) and n[0] in D and all(mark in ACCENTS for mark in n[1:]):
   w,p=paths(n[0]); p=list(p); x=w/2; y=-116 if n[0].isupper() else -75
   if n[0]=='i':p=p[:1]
-  marks={'\u0301':f'M{x-5} {y} l12 -13','\u0300':f'M{x-7} {y-13} l12 13','\u0302':f'M{x-12} {y} l12 -13 l12 13','\u0303':f'M{x-15} {y-3} q7 -10 15 0 t15 -3','\u0308':f'M{x-9} {y-5} l0 1 M{x+9} {y-5} l0 1','\u0327':f'M{x} 0 q-7 9 0 13 q9 9 -5 16','\u030a':f'M{x} {y} a8 8 0 1 0 0 -16 a8 8 0 1 0 0 16'}
-  if n[1] in marks:
-   s=Sample();parse_path(marks[n[1]],s);return w,p+s.paths
+  above=sum(mark!='\u0327' for mark in n[1:]); level=0
+  for mark in n[1:]:
+   # Stack two accents within the existing ascent; below-letter cedilla
+   # does not consume an above-letter level.
+   height=y+(11-16*level if above==2 else 0)
+   marks={'\u0301':f'M{x-5} {height} l12 -13','\u0300':f'M{x-7} {height-13} l12 13','\u0302':f'M{x-12} {height} l12 -13 l12 13','\u0303':f'M{x-15} {height-3} q7 -10 15 0 t15 -3','\u0308':f'M{x-9} {height-5} l0 1 M{x+9} {height-5} l0 1','\u0327':f'M{x} 0 q-7 9 0 13 q9 9 -5 16','\u030a':f'M{x} {height} a8 8 0 1 0 0 -16 a8 8 0 1 0 0 16'}
+   s=Sample();parse_path(marks[mark],s);p+=s.paths
+   if mark!='\u0327':level+=1
+  return w,p
  return None
 
 def build(refined):
@@ -265,7 +280,7 @@ def build(refined):
  original=D
  if not refined: D=F
  name='Sans Cerrif '+('Refined' if refined else 'Faithful'); cmap={}; gs={}; metrics={}
- for c in sorted(set(D)|set(chr(i) for i in range(32,256))|set('€–—…‘’“”Œœ')):
+ for c in sorted(set(D)|set(chr(i) for i in range(32,256))|set('€–—…‘’“”Œœ')|set(accented_letters())):
   result=paths(c)
   if not result:continue
   w,ps=result; shapes=[]
