@@ -173,6 +173,9 @@ R|75|M10 0 L9 -96 Q46 -111 61 -84 Q74 -59 13 -52 M32 -53 L69 -1
 """
 for line in raw2.strip().splitlines():
  c,w,p=line.split('|');F[c]=(int(w),p)
+# A fuller handwritten period; Faithful's sits nearer the comma's head.
+D['.']=(18,'M8 -5 L10 -1')
+F['.']=(18,'M8 -7 L10 -3')
 # The f in café: leftward leaning stem, open upper hook, separate crossbar.
 D['f']=(44,'M27 0 C23.82 -13 22.32 -38 22.26 -59 C21.2 -80 14.44 -96 26.28 -102 C39.4 -110 56.16 -94 54.92 -78 Q54.68 -62 43.14 -51 M11.78 -27 Q29.2 -30 47.06 -29')
 F['f']=(46,'M28.86 1 C24.26 -9 23.76 -34 22.84 -56 C23.36 -74 15.16 -94 25.14 -101 C37.54 -111 57.3 -95 56.2 -80 Q58.1 -65 43.14 -51 M12.64 -26 Q28.2 -30 47.92 -28')
